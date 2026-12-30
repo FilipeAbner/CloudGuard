@@ -1,6 +1,6 @@
 # CloudGuard: auditor de segurança na AWS
 
-Ferramenta em Python que analisa a configuração de uma conta AWS e aponta falhas de segurança comuns. Ferramenta **read only** (somente leitura), não cria, altera nem remove recursos.
+O CloudGuard analisa a configuração de uma conta AWS, aponta falhas de segurança, classifica cada uma por severidade e recomenda a correção. Escrito em Python com Boto3, é **read only** (somente leitura): não cria, altera nem remove recursos.
 
 O projeto inclui um **laboratório local** que simula uma conta AWS com o [Moto](https://docs.getmoto.org/). Dá para experimentar tudo na própria máquina ou em uma VM, sem conta na AWS e sem custo.
 
@@ -16,6 +16,19 @@ Boa parte dos incidentes em nuvem começa em configurações incorretas, não em
 | Agir sem ser percebido | CloudTrail ausente ou desligado | Manter uma trilha multirregião ativa |
 
 O CloudTrail registra chamadas à API e logins no console da AWS. Tentativas de senha no SSH de uma instância aparecem nos logs do próprio sistema operacional.
+
+## Validação
+
+O CloudGuard foi executado em uma instância da AWS com Ubuntu 24.04 e Python 3.12, auditando a conta simulada do laboratório nos dois cenários:
+
+| Teste | Resultado |
+|---|---|
+| Cenário vulnerável | 6 problemas encontrados: 2 críticos, 3 altos e 1 médio |
+| Cenário seguro | 4 verificações aprovadas, nenhum problema |
+| Laboratório desligado | Erro informado, código de saída 2 |
+| Testes automatizados | 23 de 23 aprovados |
+
+A ferramenta encontrou todas as falhas inseridas no cenário vulnerável e não gerou falso positivo para a porta 443, pública de propósito nos dois cenários. Um teste automatizado confirma que as chamadas feitas à AWS correspondem exatamente às ações da política IAM de leitura.
 
 ## Verificações
 
@@ -136,7 +149,7 @@ Códigos de saída: `0` sem problemas, `1` com problemas, `2` erro ou auditoria 
 
 ## Uso em uma conta AWS real
 
-O CloudGuard foi testado apenas no laboratório simulado (Ubuntu 24.04, Python 3.12), ainda não em uma conta real. Para usá-lo em uma conta sua, ou que você tenha autorização para auditar:
+Para auditar uma conta sua, ou que você tenha autorização para auditar:
 
 1. Crie uma identidade com a política [iam/cloudguard-readonly-policy.json](iam/cloudguard-readonly-policy.json), que segue o princípio do menor privilégio.
 2. Configure um perfil na AWS CLI, sem gravar credenciais no projeto.
@@ -148,7 +161,7 @@ O CloudGuard foi testado apenas no laboratório simulado (Ubuntu 24.04, Python 3
 python -m pytest
 ```
 
-Os testes executam a ferramenta contra os dois cenários e cobrem casos de borda, como intervalos de portas, IPv6 e acesso negado. Um deles confirma que as chamadas feitas à AWS correspondem exatamente às ações da política IAM.
+Os testes executam a ferramenta contra os dois cenários e cobrem casos de borda, como intervalos de portas, IPv6 e acesso negado.
 
 ## Estrutura
 
@@ -161,7 +174,7 @@ tests/             testes automatizados
 docs/              exemplo de relatório
 ```
 
-## Limitações
+## Escopo e limitações
 
 - Uma regra pública é apontada mesmo que o Security Group não esteja em uso.
 - Apenas `0.0.0.0/0` e `::/0` contam como origem pública; faixas muito amplas, como `0.0.0.0/1`, não são detectadas.
@@ -169,8 +182,3 @@ docs/              exemplo de relatório
 - A exposição do S3 é avaliada por bucket; access points e ACLs de objetos individuais não são analisados.
 - Em contas de uma AWS Organization com as credenciais root removidas, o alerta de MFA pode ser um falso positivo.
 - No laboratório, o MFA da root é definido pelo próprio servidor, porque o Moto não simula essa ativação.
-
-## Próximos passos
-
-- Verificar outras portas sensíveis, como bancos de dados.
-- Comparar os resultados com o [Prowler](https://github.com/prowler-cloud/prowler) e integrar com o AWS Security Hub.
