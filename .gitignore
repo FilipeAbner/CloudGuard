@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# Relatórios podem conter dados de uma conta real
+reports/
+.env
+.aws/

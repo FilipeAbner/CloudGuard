@@ -1,0 +1,75 @@
+{
+  "ferramenta": "CloudGuard",
+  "gerado_em": "2026-12-30T10:30:37+00:00",
+  "ambiente": "laboratorio-simulado",
+  "conta": "********9012",
+  "regioes": [
+    "us-east-1"
+  ],
+  "resumo": {
+    "problemas": 6,
+    "por_severidade": {
+      "CRITICA": 2,
+      "ALTA": 3,
+      "MEDIA": 1
+    },
+    "aprovados": 0,
+    "nao_verificados": 0
+  },
+  "resultados": [
+    {
+      "check": "Security Groups",
+      "resource": "sg-5b890503329bb3960 (ssh-aberto)",
+      "region": "us-east-1",
+      "status": "PROBLEMA",
+      "severity": "ALTA",
+      "description": "Porta SSH (22/tcp) acessível publicamente (0.0.0.0/0).",
+      "recommendation": "Restringir os IPs autorizados ou usar o AWS Systems Manager Session Manager, sem porta administrativa aberta."
+    },
+    {
+      "check": "Security Groups",
+      "resource": "sg-6fb80a42ad9d1564f (rdp-aberto)",
+      "region": "us-east-1",
+      "status": "PROBLEMA",
+      "severity": "ALTA",
+      "description": "Porta RDP (3389/tcp) acessível publicamente (0.0.0.0/0).",
+      "recommendation": "Restringir os IPs autorizados ou usar o AWS Systems Manager Session Manager, sem porta administrativa aberta."
+    },
+    {
+      "check": "Amazon S3",
+      "resource": "lab-bucket-publico",
+      "region": "global",
+      "status": "PROBLEMA",
+      "severity": "CRITICA",
+      "description": "Bucket exposto publicamente por: política do bucket.",
+      "recommendation": "Ativar as quatro opções do Block Public Access e remover a permissão pública."
+    },
+    {
+      "check": "Amazon S3",
+      "resource": "lab-bucket-incompleto",
+      "region": "global",
+      "status": "PROBLEMA",
+      "severity": "MEDIA",
+      "description": "Bloqueio de acesso público incompleto (desligado: RestrictPublicBuckets).",
+      "recommendation": "Ativar as quatro opções do Block Public Access no bucket ou na conta."
+    },
+    {
+      "check": "IAM - MFA da conta root",
+      "resource": "root",
+      "region": "global",
+      "status": "PROBLEMA",
+      "severity": "CRITICA",
+      "description": "Conta root sem autenticação multifator (MFA).",
+      "recommendation": "Ativar MFA na conta root, de preferência com chave de segurança física, e não usar a root no dia a dia."
+    },
+    {
+      "check": "CloudTrail",
+      "resource": "trilhas",
+      "region": "us-east-1",
+      "status": "PROBLEMA",
+      "severity": "ALTA",
+      "description": "Há trilha criada, mas nenhuma ativa: a atividade da conta não está sendo registrada em trilha.",
+      "recommendation": "Criar ou reativar uma trilha multirregião e manter o registro ativo."
+    }
+  ]
+}

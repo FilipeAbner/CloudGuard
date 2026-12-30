@@ -1,0 +1,4 @@
+-r requirements.txt
+# Versão fixa: o laboratório ajusta um atributo interno do Moto (MFA da root).
+moto[server,ec2,s3,iam,cloudtrail]==5.2.7
+pytest>=9,<10
