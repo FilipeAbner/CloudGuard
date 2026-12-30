@@ -21,7 +21,7 @@ O CloudTrail registra chamadas à API e logins no console da AWS. Tentativas de 
 
 | Serviço | Problema | Severidade |
 |---|---|---|
-| Security Groups | Todas as portas abertas para `0.0.0.0/0` ou `::/0` | Crítica |
+| Security Groups | Todas as portas e protocolos abertos para `0.0.0.0/0` ou `::/0` | Crítica |
 | Security Groups | SSH ou RDP abertos para `0.0.0.0/0` ou `::/0` | Alta |
 | Amazon S3 | Bucket público por política ou ACL | Crítica |
 | Amazon S3 | Block Public Access incompleto | Média |
@@ -32,9 +32,11 @@ O CloudTrail registra chamadas à API e logins no console da AWS. Tentativas de 
 
 ## Como executar no laboratório
 
-Requisitos: Linux com Python 3.10 ou superior e o módulo `venv` (no Kali, Debian e Ubuntu: `sudo apt install python3-venv`).
+Requisitos: Linux com Python 3.10 ou superior e o módulo `venv` (no Kali, Debian e Ubuntu: `sudo apt install python3-venv`). A instalação ocupa cerca de 320 MB.
 
 ```bash
+git clone https://github.com/FilipeAbner/CloudGuard.git
+cd CloudGuard
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
@@ -46,7 +48,7 @@ pip install -r requirements-dev.txt
 python -m lab.servidor --cenario vulneravel
 ```
 
-**Terminal 2**: execute a auditoria.
+**Terminal 2**: na pasta do projeto, execute a auditoria.
 
 ```bash
 source .venv/bin/activate
@@ -57,7 +59,7 @@ Para ver o resultado depois das correções, encerre o servidor com `Ctrl+C`, in
 
 ### Em duas máquinas de uma rede isolada
 
-Por exemplo, com duas VMs em rede host-only. Na máquina do laboratório, informe o IP dela:
+Por exemplo, com duas VMs em rede host-only. As duas precisam do projeto e das dependências instalados, como descrito acima. Na máquina do laboratório, informe o IP dela:
 
 ```bash
 python -m lab.servidor --cenario vulneravel --host 192.168.56.101
@@ -90,12 +92,35 @@ Aprovados: 0   Não verificados: 0
   Recomendação: Ativar as quatro opções do Block Public Access e remover a permissão pública.
 ```
 
+Saída no cenário seguro:
+
+```text
+Problemas: 0 (críticos: 0, altos: 0, médios: 0)
+Aprovados: 4   Não verificados: 0
+------------------------------------------------------------
+[APROVADO] Security Groups
+  Recurso: 3 grupo(s) | Região: us-east-1
+  Nenhuma porta administrativa aberta para toda a internet.
+
+[APROVADO] Amazon S3
+  Recurso: lab-bucket-privado | Região: global
+  Bloqueio de acesso público completo.
+
+[APROVADO] IAM - MFA da conta root
+  Recurso: root | Região: global
+  Autenticação multifator habilitada.
+
+[APROVADO] CloudTrail
+  Recurso: trilha-lab | Região: us-east-1
+  Registro de atividades habilitado em todas as regiões.
+```
+
 | Cenário | Problemas | Aprovados | Código de saída |
 |---|---|---|---|
 | `vulneravel` | 6 | 0 | 1 |
 | `seguro` | 0 | 4 | 0 |
 
-Os relatórios completos irão ser direcionados para `reports/` para cada execução em formato JSON. Um exemplo de relatório completo pode ser encontrado em [docs/relatorio-exemplo.json](docs/relatorio-exemplo.json).
+Os relatórios completos irão ser direcionados para `reports/` para cada execução em formato JSON. Um exemplo de relatório completo pode ser encontrado em [docs/exemplo-relatorio.json](docs/exemplo-relatorio.json).
 
 ## Opções
 
@@ -111,7 +136,7 @@ Códigos de saída: `0` sem problemas, `1` com problemas, `2` erro ou auditoria 
 
 ## Uso em uma conta AWS real
 
-O CloudGuard foi testado apenas no laboratório simulado. Para usá-lo em uma conta sua, ou que você tenha autorização para auditar:
+O CloudGuard foi testado apenas no laboratório simulado (Ubuntu 24.04, Python 3.12), ainda não em uma conta real. Para usá-lo em uma conta sua, ou que você tenha autorização para auditar:
 
 1. Crie uma identidade com a política [iam/cloudguard-readonly-policy.json](iam/cloudguard-readonly-policy.json), que segue o princípio do menor privilégio.
 2. Configure um perfil na AWS CLI, sem gravar credenciais no projeto.
@@ -134,7 +159,6 @@ lab/servidor.py    conta AWS simulada, com os dois cenários
 iam/               política de leitura com menor privilégio
 tests/             testes automatizados
 docs/              exemplo de relatório
-images/            capturas de tela
 ```
 
 ## Limitações
